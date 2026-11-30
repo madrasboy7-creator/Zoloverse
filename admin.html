@@ -659,6 +659,7 @@
         <li><a id="nav-home" onclick="switchPanel('home')"><i class="fas fa-home"></i><span>Home Management</span></a></li>
         <li><a id="nav-services-courses" onclick="switchPanel('services-courses')"><i class="fas fa-laptop-code"></i><span>Services Management</span></a></li>
         <li><a id="nav-projects" onclick="switchPanel('projects')"><i class="fas fa-layer-group"></i><span>Project Management</span></a></li>
+        <li><a id="nav-team" onclick="switchPanel('team')"><i class="fas fa-users"></i><span>Technical Team</span></a></li>
         <li><a id="nav-about" onclick="switchPanel('about')"><i class="fas fa-info-circle"></i><span>About Us Management</span></a></li>
         <li><a id="nav-contact" onclick="switchPanel('contact')"><i class="fas fa-envelope"></i><span>Contact Management</span><span class="badge-count" id="badgeContactCount" style="display:none">0</span></a></li>
         <li><a id="nav-registrations" onclick="switchPanel('registrations')"><i class="fas fa-clipboard-list"></i><span>Service Order Requests</span><span class="badge-count" id="badgeRegCount" style="display:none">0</span></a></li>
@@ -823,6 +824,43 @@
             <table>
               <thead><tr><th>Thumbnail</th><th>Title</th><th>Category</th><th>Live URL</th><th>Project Status</th><th>Publication</th><th>Actions</th></tr></thead>
               <tbody id="adminProjectsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4B. TECHNICAL TEAM MANAGEMENT PANEL -->
+      <section id="panel-team" class="panel">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-users" style="color:var(--accent); margin-right:8px;"></i> Technical Team Management</h3>
+            <button class="btn btn-primary" onclick="openAddTeamModal()"><i class="fas fa-user-plus"></i> Add Team Member</button>
+          </div>
+          <div class="filter-bar" style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px;">
+            <input type="text" id="teamSearchInput" class="form-control" style="flex:1; min-width:220px;" placeholder="Search by name, designation, or department..." oninput="filterAdminTeam()" />
+            <select id="teamStatusFilter" class="form-control" style="width:190px;" onchange="filterAdminTeam()">
+              <option value="All">All Statuses</option>
+              <option value="Published">Published</option>
+              <option value="Draft">Draft</option>
+              <option value="Unpublished">Unpublished</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Name</th>
+                  <th>Designation</th>
+                  <th>Display Order</th>
+                  <th>Alignment</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminTeamTableBody">
+                <tr><td colspan="7" style="text-align:center; color:var(--muted);">Loading technical team...</td></tr>
+              </tbody>
             </table>
           </div>
         </div>
@@ -1283,6 +1321,119 @@
       </div>
     </div>
 
+    <!-- TEAM MEMBER ADD/EDIT MODAL -->
+    <div class="modal-backdrop" id="modalTeamMember">
+      <div class="modal-dialog" style="max-width:760px;">
+        <button class="modal-close" onclick="closeAdminModal('modalTeamMember')">&times;</button>
+        <h2 id="modalTeamMemberTitle" style="margin-bottom: 20px; font-size:1.4rem;">Add Team Member</h2>
+        <form id="teamMemberForm" onsubmit="saveTeamMemberForm(event)">
+          <input type="hidden" id="teamFormId" value="" />
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" id="teamFullName" class="form-control" placeholder="e.g. Aarav Sharma" required />
+            </div>
+            <div class="form-group">
+              <label>Designation / Role *</label>
+              <input type="text" id="teamDesignation" class="form-control" placeholder="e.g. Founder &amp; CEO, Technical Lead" required />
+            </div>
+            <div class="form-group">
+              <label>Department</label>
+              <input type="text" id="teamDepartment" class="form-control" placeholder="e.g. Engineering, Design, Cloud Architecture" />
+            </div>
+            <div class="form-group">
+              <label>Zigzag Image Position</label>
+              <select id="teamImagePosition" class="form-control">
+                <option value="auto">Auto Alternate</option>
+                <option value="left">Image Left</option>
+                <option value="right">Image Right</option>
+              </select>
+            </div>
+            <div class="form-group full image-picker-group">
+              <div class="image-picker-header">
+                <label>Profile Photograph *</label>
+                <div class="image-mode-toggle">
+                  <button type="button" class="mode-btn active" onclick="switchImageMode(this, 'url')"><i class="fas fa-link"></i> URL</button>
+                  <button type="button" class="mode-btn" onclick="switchImageMode(this, 'local')"><i class="fas fa-folder-open"></i> From Device</button>
+                  <button type="button" class="mode-btn" onclick="openMediaPickerFor('teamProfileImage', 'teamProfileImagePreview')"><i class="fas fa-images"></i> Media Library</button>
+                </div>
+              </div>
+              <div class="image-mode-panel mode-url">
+                <input type="text" id="teamProfileImage" class="form-control" placeholder="https://... or uploads/..." required oninput="updateImagePreview('teamProfileImage', 'teamProfileImagePreview')" />
+              </div>
+              <div class="image-mode-panel mode-local" style="display:none;">
+                <div class="local-upload-dropzone">
+                  <input type="file" id="teamProfileImageFile" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="handleLocalFileUpload(this, 'teamProfileImage', 'teamProfileImagePreview', 'teamProfileImageFileName')" />
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('teamProfileImageFile').click()">
+                    <i class="fas fa-cloud-upload-alt"></i> Choose Photograph from Device...
+                  </button>
+                  <span class="upload-filename" id="teamProfileImageFileName" style="color:var(--muted); font-size:0.84rem;">No file chosen</span>
+                </div>
+              </div>
+              <div class="image-preview-card" id="teamProfileImagePreview" style="display:none;">
+                <img src="" alt="Preview" />
+                <div class="preview-info">
+                  <span class="preview-path"></span>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" onclick="clearImagePicker('teamProfileImage', 'teamProfileImagePreview', 'teamProfileImageFileName')">
+                  <i class="fas fa-times"></i> Remove
+                </button>
+              </div>
+            </div>
+            <div class="form-group full">
+              <label>Short Description *</label>
+              <textarea id="teamShortBio" class="form-control" style="min-height:80px;" placeholder="Concise introduction shown in the zigzag section..." required></textarea>
+            </div>
+            <div class="form-group full">
+              <label>Full Biography (for View Profile modal)</label>
+              <textarea id="teamFullBio" class="form-control" style="min-height:110px;" placeholder="Detailed background, responsibilities, and achievements..."></textarea>
+            </div>
+            <div class="form-group">
+              <label><i class="fab fa-whatsapp" style="color:#10B981;"></i> WhatsApp Number or URL</label>
+              <input type="text" id="teamWhatsappUrl" class="form-control" placeholder="+91 98765 43210 or https://wa.me/..." />
+            </div>
+            <div class="form-group">
+              <label><i class="fab fa-instagram" style="color:#E1306C;"></i> Instagram URL</label>
+              <input type="text" id="teamInstagramUrl" class="form-control" placeholder="https://instagram.com/username" />
+            </div>
+            <div class="form-group">
+              <label><i class="fab fa-facebook-f" style="color:#1877F2;"></i> Facebook URL</label>
+              <input type="text" id="teamFacebookUrl" class="form-control" placeholder="https://facebook.com/username" />
+            </div>
+            <div class="form-group">
+              <label><i class="fab fa-linkedin-in" style="color:#0A66C2;"></i> LinkedIn URL</label>
+              <input type="text" id="teamLinkedinUrl" class="form-control" placeholder="https://linkedin.com/in/username" />
+            </div>
+            <div class="form-group">
+              <label>Publication Status</label>
+              <select id="teamStatus" class="form-control">
+                <option value="Published">Published</option>
+                <option value="Draft">Draft</option>
+                <option value="Unpublished">Unpublished</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Display Order &bull; Featured</label>
+              <div style="display:flex; gap:12px; align-items:center;">
+                <input type="number" id="teamDisplayOrder" class="form-control" value="0" style="width:100px;" />
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text); margin:0;">
+                  <input type="checkbox" id="teamFeatured" style="accent-color:var(--accent);" /> Featured Member
+                </label>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:12px; margin-top:16px;">
+            <button type="submit" class="btn btn-primary" style="flex:1; justify-content:center;">
+              <i class="fas fa-save"></i> Save Member
+            </button>
+            <button type="button" class="btn btn-danger" id="btnDeleteCurrentTeamMember" style="display:none; justify-content:center;" onclick="deleteCurrentTeamMemberFromModal()">
+              <i class="fas fa-trash"></i> Delete Member
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- REGISTRATION / SERVICE ORDER DETAIL MODAL -->
     <div class="modal-backdrop" id="modalRegDetail">
       <div class="modal-dialog">
@@ -1391,6 +1542,7 @@
     <script>
       let adminServices = [];
       let adminProjects = [];
+      let adminTeamMembers = [];
       let adminContactMsgs = [];
       let adminServiceRegs = [];
       let homeContentObj = {};
@@ -1436,6 +1588,7 @@
           'services-courses': 'Services Management',
           services: 'Services Management',
           projects: 'Projects Showcase Management',
+          team: 'Technical Team Management',
           about: 'About Us Management',
           contact: 'Contact Enquiries & Info Management',
           registrations: 'Service Order Requests',
@@ -1449,6 +1602,7 @@
         if (panelId === 'home') loadHomeConfig();
         if (panelId === 'services-courses' || panelId === 'services') loadAdminServices();
         if (panelId === 'projects') loadAdminProjects();
+        if (panelId === 'team') loadAdminTeam();
         if (panelId === 'about') loadAboutConfig();
         if (panelId === 'contact') { loadSettingsConfig(); loadContactMessages(); }
         if (panelId === 'registrations') loadServiceRegistrations();
@@ -1881,6 +2035,196 @@
         if (!id) return;
         closeAdminModal('modalProject');
         deleteProject(id);
+      }
+
+      // --- 5B. Technical Team Management ---
+      async function loadAdminTeam() {
+        try {
+          const res = await fetch('api_team.php', { headers: getAuthHeaders() });
+          const data = await res.json();
+          if (data.success && Array.isArray(data.members)) {
+            adminTeamMembers = data.members;
+            filterAdminTeam();
+          } else {
+            showToast(data.message || 'Failed to load team members', true);
+          }
+        } catch {
+          showToast('Failed to fetch technical team members', true);
+        }
+      }
+
+      function filterAdminTeam() {
+        const q = (document.getElementById('teamSearchInput')?.value || '').toLowerCase().trim();
+        const statusFilter = document.getElementById('teamStatusFilter')?.value || 'All';
+
+        const filtered = adminTeamMembers.filter(m => {
+          const matchesQuery = !q ||
+            (m.full_name && m.full_name.toLowerCase().includes(q)) ||
+            (m.designation && m.designation.toLowerCase().includes(q)) ||
+            (m.department && m.department.toLowerCase().includes(q));
+          const matchesStatus = statusFilter === 'All' || m.status === statusFilter;
+          return matchesQuery && matchesStatus;
+        });
+
+        renderAdminTeamTable(filtered);
+      }
+
+      function formatTeamAlignmentLabel(pos) {
+        const val = (pos || 'auto').toLowerCase();
+        if (val === 'left') return 'Image Left';
+        if (val === 'right') return 'Image Right';
+        return 'Auto Alternate';
+      }
+
+      function renderAdminTeamTable(list) {
+        const body = document.getElementById('adminTeamTableBody');
+        if (!body) return;
+
+        if (!list || list.length === 0) {
+          body.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted);">No team members found.</td></tr>';
+          return;
+        }
+
+        body.innerHTML = list.map(m => `
+          <tr>
+            <td>
+              <img src="${escapeHtml(m.profile_image)}" alt="${escapeHtml(m.full_name)}" style="width:48px; height:48px; object-fit:cover; object-position:center top; border-radius:8px; border:1px solid var(--border);" />
+            </td>
+            <td>
+              <strong>${escapeHtml(m.full_name)}</strong>
+              ${Number(m.is_featured) === 1 ? ' <span class="badge badge-info" style="font-size:0.65rem; margin-left:4px;">Featured</span>' : ''}
+              ${m.department ? `<br><small style="color:var(--muted);">${escapeHtml(m.department)}</small>` : ''}
+            </td>
+            <td>${escapeHtml(m.designation)}</td>
+            <td><strong>${Number(m.display_order) || 0}</strong></td>
+            <td><span class="badge badge-info">${escapeHtml(formatTeamAlignmentLabel(m.image_position))}</span></td>
+            <td>${renderStatusBadge(m.status)}</td>
+            <td>
+              <button class="btn btn-secondary btn-sm" onclick="openEditTeamModal(${m.id})"><i class="fas fa-edit"></i> Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteTeamMember(${m.id})"><i class="fas fa-trash"></i></button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      function openAddTeamModal() {
+        document.getElementById('teamMemberForm').reset();
+        document.getElementById('teamFormId').value = '';
+        document.getElementById('teamImagePosition').value = 'auto';
+        document.getElementById('teamStatus').value = 'Published';
+        document.getElementById('teamDisplayOrder').value = adminTeamMembers.length + 1;
+        document.getElementById('modalTeamMemberTitle').textContent = 'Add Team Member';
+        const delBtn = document.getElementById('btnDeleteCurrentTeamMember');
+        if (delBtn) delBtn.style.display = 'none';
+        clearImagePicker('teamProfileImage', 'teamProfileImagePreview', 'teamProfileImageFileName');
+        openAdminModal('modalTeamMember');
+      }
+
+      function openEditTeamModal(id) {
+        const m = adminTeamMembers.find(x => Number(x.id) === Number(id));
+        if (!m) return;
+
+        document.getElementById('teamFormId').value = m.id;
+        document.getElementById('modalTeamMemberTitle').textContent = 'Edit Team Member';
+        const delBtn = document.getElementById('btnDeleteCurrentTeamMember');
+        if (delBtn) delBtn.style.display = 'inline-flex';
+
+        document.getElementById('teamFullName').value = m.full_name || '';
+        document.getElementById('teamDesignation').value = m.designation || '';
+        document.getElementById('teamDepartment').value = m.department || '';
+        document.getElementById('teamImagePosition').value = m.image_position || 'auto';
+        document.getElementById('teamProfileImage').value = m.profile_image || '';
+        updateImagePreview('teamProfileImage', 'teamProfileImagePreview');
+        document.getElementById('teamShortBio').value = m.short_bio || '';
+        document.getElementById('teamFullBio').value = m.full_bio || '';
+        document.getElementById('teamWhatsappUrl').value = m.whatsapp_url || '';
+        document.getElementById('teamInstagramUrl').value = m.instagram_url || '';
+        document.getElementById('teamFacebookUrl').value = m.facebook_url || '';
+        document.getElementById('teamLinkedinUrl').value = m.linkedin_url || '';
+        document.getElementById('teamStatus').value = m.status || 'Published';
+        document.getElementById('teamDisplayOrder').value = m.display_order ?? 0;
+        document.getElementById('teamFeatured').checked = Number(m.is_featured) === 1;
+
+        openAdminModal('modalTeamMember');
+      }
+
+      async function saveTeamMemberForm(e) {
+        e.preventDefault();
+        const id = document.getElementById('teamFormId').value;
+        const payload = {
+          id: id ? Number(id) : undefined,
+          full_name: document.getElementById('teamFullName').value.trim(),
+          designation: document.getElementById('teamDesignation').value.trim(),
+          department: document.getElementById('teamDepartment').value.trim(),
+          image_position: document.getElementById('teamImagePosition').value,
+          profile_image: document.getElementById('teamProfileImage').value.trim(),
+          short_bio: document.getElementById('teamShortBio').value.trim(),
+          full_bio: document.getElementById('teamFullBio').value.trim(),
+          whatsapp_url: document.getElementById('teamWhatsappUrl').value.trim(),
+          instagram_url: document.getElementById('teamInstagramUrl').value.trim(),
+          facebook_url: document.getElementById('teamFacebookUrl').value.trim(),
+          linkedin_url: document.getElementById('teamLinkedinUrl').value.trim(),
+          status: document.getElementById('teamStatus').value,
+          display_order: Number(document.getElementById('teamDisplayOrder').value) || 0,
+          is_featured: document.getElementById('teamFeatured').checked ? 1 : 0
+        };
+
+        try {
+          const res = await fetch('api_team.php', {
+            method: id ? 'PUT' : 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (data.success) {
+            showToast(data.message || 'Team member saved!');
+            closeAdminModal('modalTeamMember');
+            loadAdminTeam();
+          } else {
+            showToast(data.message || 'Failed to save team member', true);
+          }
+        } catch {
+          showToast('Network error while saving team member', true);
+        }
+      }
+
+      async function deleteTeamMember(id) {
+        const ok = await promptConfirmDelete(
+          'Delete Team Member',
+          'Are you sure you want to permanently remove this team member?'
+        );
+        if (!ok) return;
+
+        const prevTeam = [...adminTeamMembers];
+        adminTeamMembers = adminTeamMembers.filter(m => Number(m.id) !== Number(id));
+        filterAdminTeam();
+
+        try {
+          const res = await fetch(`api_team.php?id=${id}&action=delete`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ id: Number(id), action: 'delete' })
+          });
+          const data = await res.json();
+          if (data.success) {
+            showToast(data.message || 'Team member deleted successfully.');
+          } else {
+            adminTeamMembers = prevTeam;
+            filterAdminTeam();
+            showToast(data.message || 'Failed to delete team member', true);
+          }
+        } catch {
+          adminTeamMembers = prevTeam;
+          filterAdminTeam();
+          showToast('Network error while deleting team member', true);
+        }
+      }
+
+      function deleteCurrentTeamMemberFromModal() {
+        const id = document.getElementById('teamFormId').value;
+        if (!id) return;
+        closeAdminModal('modalTeamMember');
+        deleteTeamMember(id);
       }
 
       // --- 6. About Page Configuration & Extra Content Management ---

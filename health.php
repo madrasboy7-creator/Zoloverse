@@ -38,6 +38,7 @@ $endpoints = [
     'api_services.php'      => 'IT Services API',
     'api_courses.php'       => 'Courses API',
     'api_projects.php'      => 'Projects Showcase API',
+    'api_team.php'          => 'Technical Team API',
     'api_registrations.php' => 'Registrations API',
     'api_contact.php'       => 'Contact Enquiries API',
     'api_content.php'       => 'Website Content API',

@@ -161,6 +161,30 @@ CREATE TABLE IF NOT EXISTS password_resets (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 12. Technical Team Members
+CREATE TABLE IF NOT EXISTS team_members (
+    id SERIAL PRIMARY KEY,
+    full_name VARCHAR(150) NOT NULL,
+    slug VARCHAR(180) NOT NULL UNIQUE,
+    designation VARCHAR(150) NOT NULL,
+    department VARCHAR(120),
+    short_bio VARCHAR(600) NOT NULL,
+    full_bio TEXT,
+    profile_image VARCHAR(500) NOT NULL,
+    whatsapp_url VARCHAR(500),
+    instagram_url VARCHAR(500),
+    facebook_url VARCHAR(500),
+    linkedin_url VARCHAR(500),
+    display_order INT NOT NULL DEFAULT 0,
+    image_position VARCHAR(10) NOT NULL DEFAULT 'auto' CHECK (image_position IN ('auto', 'left', 'right')),
+    is_featured INT NOT NULL DEFAULT 0,
+    status VARCHAR(20) NOT NULL DEFAULT 'Published' CHECK (status IN ('Draft', 'Published', 'Unpublished')),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_team_status_order ON team_members (status, display_order, id);
+
 -- Seed Default Admin
 INSERT INTO users (name, email, password, role) VALUES
 ('Chiranjeevi', 'chiranjeevi@zoloverse.com', '$2y$10$vwwgw5zrjc2Xq4IWjm.1Ue5BXbTcwHBGSQhUuROh/8K8pQ0Ybx.qK', 'admin')
