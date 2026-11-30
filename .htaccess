@@ -1,0 +1,40 @@
+# Zoloverse Hostinger Apache / LiteSpeed Configuration
+DirectoryIndex index.html index.php
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Forward Authorization header to PHP (required on Hostinger LiteSpeed/CGI)
+    RewriteCond %{HTTP:Authorization} ^(.*)
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]
+
+    # Block direct web access to internal directories
+    RewriteRule ^(includes|db|scratch|\.vscode)/ - [F,L]
+
+    # Optional: Force HTTPS (Hostinger hPanel also provides a one-click Force HTTPS toggle)
+    # RewriteCond %{HTTPS} !=on
+    # RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Block direct HTTP access to sensitive configuration, environment, SQL, and container files
+<FilesMatch "(?i)^(\.env(\..*)?|\.htaccess|\.dockerignore|config\.php|Dockerfile|docker-entrypoint\.sh|render\.yaml)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<FilesMatch "(?i)\.(sql|log|bak|sh)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

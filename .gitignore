@@ -1,0 +1,12 @@
+# Environment secrets (keep production credentials only on the server)
+.env
+.env.local
+.env.*.local
+
+# Local scratch scripts & editor config
+scratch/
+.vscode/
+
+# Runtime uploaded media (keep uploads/.htaccess tracked)
+uploads/*
+!uploads/.htaccess
