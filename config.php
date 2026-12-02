@@ -24,7 +24,7 @@ if (!function_exists('zoloverse_load_env')) {
         }
 
         foreach ($lines as $line) {
-            $trimmed = trim($line);
+            $trimmed = trim(ltrim($line, "\xEF\xBB\xBF"));
             if ($trimmed === '' || $trimmed[0] === '#') {
                 continue;
             }
